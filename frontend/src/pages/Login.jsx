@@ -72,12 +72,12 @@ export const Login = () => {
           </button>
         </form>
 
-        <div style={{ marginTop: '24px', fontSize: '13px', textAlign: 'center', color: '#64748b' }}>
-          Demo Accounts:<br/>
-          Admin: <b>admin@hospital.com</b> / admin123<br/>
-          Doctor: <b>dr.priya@hospital.com</b> / doctor123<br/>
-          Patient: <b>rahul@gmail.com</b> / patient123
-        </div>
+        {/*<div style={{ marginTop: '24px', fontSize: '13px', textAlign: 'center', color: '#64748b' }}>*/}
+        {/*  Demo Accounts:<br/>*/}
+        {/*  Admin: <b>admin@hospital.com</b> / admin123<br/>*/}
+        {/*  Doctor: <b>dr.priya@hospital.com</b> / doctor123<br/>*/}
+        {/*  Patient: <b>rahul@gmail.com</b> / patient123*/}
+        {/*</div>*/}
 
         <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '14px' }}>
           Don't have an account? <Link to="/register" style={{ color: '#0284c7', fontWeight: '600', textDecoration: 'none' }}>Register as Patient</Link>
