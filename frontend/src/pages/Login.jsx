@@ -6,7 +6,7 @@ import { loginUser } from '../store/slices/authSlice';
 
 export const Login = () => {
   const [email, setEmail] = useState('admin@hospital.com');
-  const [password, setPassword] = useState('admin123');
+  const [password, setPassword] = useState('admin2462');
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { loading, error } = useSelector((state) => state.auth);
