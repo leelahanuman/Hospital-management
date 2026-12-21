@@ -13,6 +13,8 @@ import java.time.LocalDate;
 @Component
 public class DataInitializer implements CommandLineRunner {
 
+    private static final String ADMIN_EMAIL = "admin@hospital.com";
+
     @Autowired
     private UserRepository userRepository;
 
@@ -34,39 +36,61 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) throws Exception {
-        if (userRepository.count() > 0) {
-            return; // Data already initialized
+        boolean emptyDatabase = userRepository.count() == 0;
+        ensureAdmin();
+        if (emptyDatabase) {
+            seedDemoData();
         }
+    }
 
+    /** Creates the admin if missing; resets the password when ADMIN_PASSWORD is set. */
+    private void ensureAdmin() {
+        String password = System.getenv("ADMIN_PASSWORD");
+        boolean provided = password != null && !password.isBlank();
+
+        userRepository.findByEmail(ADMIN_EMAIL).ifPresentOrElse(admin -> {
+            if (provided) {
+                admin.setPassword(passwordEncoder.encode(password));
+                userRepository.save(admin);
+                System.out.println("--- Admin password updated ---");
+            }
+        }, () -> {
+            if (provided) {
+                userRepository.save(new User("System Admin", ADMIN_EMAIL,
+                        passwordEncoder.encode(password), "9876543210", Role.ROLE_ADMIN));
+                System.out.println("--- Admin user created ---");
+            } else {
+                System.out.println("--- Set ADMIN_PASSWORD to create the admin user ---");
+            }
+        });
+    }
+
+    private void seedDemoData() {
         System.out.println("--- Seeding Initial Hospital Management Data ---");
 
-        // 1. Create Admin
-        User adminUser = new User("System Admin", "admin@hospital.com", passwordEncoder.encode("admin123"), "9876543210", Role.ROLE_ADMIN);
-        userRepository.save(adminUser);
-
-        // 2. Create Specializations
+        // Specializations
         Specialization cardiology = specializationRepository.save(new Specialization("Cardiology", "Heart and cardiovascular system care", "Heart"));
         Specialization neurology = specializationRepository.save(new Specialization("Neurology", "Brain and nervous system disorders", "Brain"));
         Specialization pediatrics = specializationRepository.save(new Specialization("Pediatrics", "Infant, child, and adolescent medical care", "Baby"));
         Specialization orthopedics = specializationRepository.save(new Specialization("Orthopedics", "Bone, joint, and muscle treatments", "Bone"));
         Specialization genMedicine = specializationRepository.save(new Specialization("General Medicine", "Primary healthcare and diagnostic treatments", "Stethoscope"));
-        Specialization dermatology = specializationRepository.save(new Specialization("Dermatology", "Skin, hair, and nail health", "Sun"));
+        specializationRepository.save(new Specialization("Dermatology", "Skin, hair, and nail health", "Sun"));
 
-        // 3. Create Doctors
+        // Doctors
         Doctor drPriya = createDoctor("Priya Sharma", "dr.priya@hospital.com", "9876543211", cardiology, "MBBS, MD (Cardiology)", 12, 800.0, "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150");
         Doctor drKumar = createDoctor("Kumar Swamy", "dr.kumar@hospital.com", "9876543212", neurology, "MBBS, DM (Neurology)", 15, 1000.0, "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150");
         Doctor drNikhil = createDoctor("Nikhil Verma", "dr.nikhil@hospital.com", "9876543213", pediatrics, "MBBS, MD (Pediatrics)", 8, 600.0, "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=150");
         Doctor drSarah = createDoctor("Sarah Jenkins", "dr.sarah@hospital.com", "9876543214", orthopedics, "MBBS, MS (Orthopedics)", 10, 750.0, "https://images.unsplash.com/photo-1594824813566-78a9364f7b60?w=150");
         Doctor drRajesh = createDoctor("Rajesh Gupta", "dr.rajesh@hospital.com", "9876543215", genMedicine, "MBBS, MD", 14, 500.0, "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=150");
 
-        // 4. Create Patients
+        // Patients
         Patient rahul = createPatient("Rahul Sharma", "rahul@gmail.com", "9123456780", 28, "Male", "B+", "Mumbai, India");
         Patient sneha = createPatient("Sneha Reddy", "sneha@gmail.com", "9123456781", 25, "Female", "A+", "Hyderabad, India");
         Patient amit = createPatient("Amit Verma", "amit@gmail.com", "9123456782", 34, "Male", "O+", "Delhi, India");
         Patient pooja = createPatient("Pooja Patel", "pooja@gmail.com", "9123456783", 31, "Female", "AB+", "Ahmedabad, India");
         Patient vikram = createPatient("Vikram Singh", "vikram@gmail.com", "9123456784", 45, "Male", "O-", "Bangalore, India");
 
-        // 5. Create Appointments matching screenshot
+        // Appointments
         appointmentRepository.save(new Appointment(rahul, drPriya, LocalDate.now(), "10:00 AM", "Routine Cardiac Checkup", AppointmentStatus.CONFIRMED));
         appointmentRepository.save(new Appointment(sneha, drKumar, LocalDate.now(), "03:30 PM", "Migraine Consultation", AppointmentStatus.PENDING));
         appointmentRepository.save(new Appointment(amit, drNikhil, LocalDate.now().plusDays(1), "09:00 AM", "Child Vaccination", AppointmentStatus.CONFIRMED));
